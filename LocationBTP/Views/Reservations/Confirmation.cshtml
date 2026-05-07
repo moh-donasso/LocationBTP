@@ -4,27 +4,73 @@
     ViewData["Title"] = "Demande envoyée !";
 }
 
-<div class="container py-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6 text-center">
-            <div class="card">
-                <div class="card-body py-5">
-                    <i class="fa-solid fa-circle-check fa-5x text-success mb-4"></i>
-                    <h3 class="fw-bold">Demande envoyée !</h3>
-                    <p class="text-muted mb-4">
-                        Votre demande de réservation pour la machine
-                        <strong>@Model.Machine?.Nom</strong> a bien été reçue.
-                        Un administrateur va la traiter dans les plus brefs délais.
-                    </p>
-                    <div class="alert alert-light text-start">
-                        <div><strong>Client :</strong> @Model.Client?.Nom @Model.Client?.Prenom</div>
-                        <div><strong>Email :</strong> @Model.Client?.Email</div>
-                        <div><strong>Du :</strong> @Model.DateDebut.ToString("dd/MM/yyyy")</div>
-                        <div><strong>Au :</strong> @Model.DateFin.ToString("dd/MM/yyyy")</div>
-                        <div><strong>Durée :</strong> @Model.CalculerDuree() jours</div>
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card text-center" style="border:none;box-shadow:0 4px 20px rgba(0,0,0,0.1);">
+            <div class="card-body py-5 px-4">
+
+                <!-- Icône succès -->
+                <div class="mb-4">
+                    <div style="width:80px;height:80px;background:#2fb344;border-radius:50%;
+                        display:flex;align-items:center;justify-content:center;margin:0 auto;">
+                        <i class="fa-solid fa-check fa-2x text-white"></i>
                     </div>
-                    <a href="/" class="btn btn-dark mt-3">
-                        <i class="fa-solid fa-home me-2"></i>Retour au catalogue
+                </div>
+
+                <h2 class="fw-bold mb-2">Demande envoyée !</h2>
+                <p class="text-muted mb-4">
+                    Votre demande de réservation pour la machine
+                    <strong>@Model.Machine?.Nom</strong> a bien été reçue.
+                    Un administrateur va la traiter dans les plus brefs délais.
+                </p>
+
+                <!-- Résumé -->
+                <div class="card text-start mb-4" style="background:#f8f9fa;border:none;">
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-3">Récapitulatif de votre demande</h6>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <div class="text-muted small">Client</div>
+                                <div class="fw-bold">@Model.Client?.Nom @Model.Client?.Prenom</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-muted small">Email</div>
+                                <div class="fw-bold">@Model.Client?.Email</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-muted small">Machine</div>
+                                <div class="fw-bold">@Model.Machine?.Nom</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-muted small">Durée</div>
+                                <div class="fw-bold">@Model.CalculerDuree() jours</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-muted small">Date début</div>
+                                <div class="fw-bold">@Model.DateDebut.ToString("dd/MM/yyyy")</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-muted small">Date fin</div>
+                                <div class="fw-bold">@Model.DateFin.ToString("dd/MM/yyyy")</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Étapes suivantes -->
+                <div class="alert alert-info text-start mb-4">
+                    <h6 class="fw-bold"><i class="fa-solid fa-circle-info me-2"></i>Prochaines étapes</h6>
+                    <ol class="mb-0 ps-3">
+                        <li>L'administrateur va examiner votre demande</li>
+                        <li>Vous recevrez le contrat PDF par email à <strong>@Model.Client?.Email</strong></li>
+                        <li>Versez la caution pour finaliser la location</li>
+                        <li>Un technicien effectuera l'état des lieux au départ</li>
+                    </ol>
+                </div>
+
+                <div class="d-flex gap-3 justify-content-center">
+                    <a href="/" class="btn btn-dark">
+                        <i class="fa-solid fa-house me-2"></i>Retour au catalogue
                     </a>
                 </div>
             </div>

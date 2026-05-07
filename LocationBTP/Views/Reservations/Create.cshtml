@@ -1,140 +1,206 @@
 ﻿@{
-    ViewData["Title"] = "Faire une réservation";
+    ViewData["Title"] = "Réservation";
 }
 
-<div class="container py-4">
-    <div class="row justify-content-center">
-        <div class="col-md-7">
+<div class="row justify-content-center">
+    <div class="col-md-8">
 
-            <div class="card">
-                <div class="card-header" style="background:#000; color:#fff;">
-                    <h4 class="mb-0">
-                        <i class="fa-solid fa-calendar-plus me-2"></i>
-                        Demande de réservation
-                    </h4>
-                </div>
-                <div class="card-body">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/" class="text-dark">Accueil</a></li>
+                <li class="breadcrumb-item active">Réservation</li>
+            </ol>
+        </nav>
 
-                    <form method="post" asp-action="Create">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="MachineId" value="@ViewBag.MachineId" />
+        @if (ViewBag.Erreur != null)
+        {
+            <div class="alert alert-danger mb-4">
+                <i class="fa-solid fa-triangle-exclamation me-2"></i>@ViewBag.Erreur
+            </div>
+        }
 
-                        <!-- Machine sélectionnée -->
-                        @if (ViewBag.Machine != null)
-                        {
-                            <div class="alert alert-dark d-flex align-items-center mb-4">
-                                <i class="fa-solid fa-truck-monster fa-2x me-3"></i>
-                                <div>
-                                    <div class="fw-bold">@ViewBag.Machine.Nom</div>
-                                    <small>
-                                        @ViewBag.Machine.Marque — @ViewBag.Machine.TarifJournalier DH/jour
-                                        | Caution : @ViewBag.Machine.MontantCaution DH
-                                    </small>
+        <div class="row g-4">
+            <!-- Formulaire -->
+            <div class="col-md-8">
+                <div class="card" style="border:none;box-shadow:0 2px 12px rgba(0,0,0,0.08);">
+                    <div class="card-header" style="background:#000;color:#fff;border-radius:8px 8px 0 0;">
+                        <h4 class="mb-0">
+                            <i class="fa-solid fa-calendar-plus me-2"></i>Demande de réservation
+                        </h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <form method="post" asp-action="Create">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="MachineId" value="@ViewBag.MachineId" />
+
+                            <!-- Infos client -->
+                            <h6 class="fw-bold mb-3 border-bottom pb-2">
+                                <i class="fa-solid fa-user me-2"></i>Vos informations
+                            </h6>
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Nom <span class="text-danger">*</span></label>
+                                    <input type="text" name="Nom" class="form-control"
+                                           placeholder="Votre nom" required />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Prénom <span class="text-danger">*</span></label>
+                                    <input type="text" name="Prenom" class="form-control"
+                                           placeholder="Votre prénom" required />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Email <span class="text-danger">*</span></label>
+                                    <input type="email" name="Email" class="form-control"
+                                           placeholder="votre@email.com" required />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Téléphone</label>
+                                    <input type="tel" name="Telephone" class="form-control"
+                                           placeholder="06 00 00 00 00" />
                                 </div>
                             </div>
-                        }
 
-                        <!-- Infos client -->
-                        <h6 class="fw-bold mb-3 border-bottom pb-2">
-                            <i class="fa-solid fa-user me-2"></i>Vos informations
-                        </h6>
-
-                        <div class="row g-3 mb-4">
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">Nom <span class="text-danger">*</span></label>
-                                <input type="text" name="Nom" class="form-control"
-                                       placeholder="Votre nom" required />
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">Prénom <span class="text-danger">*</span></label>
-                                <input type="text" name="Prenom" class="form-control"
-                                       placeholder="Votre prénom" required />
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">Email <span class="text-danger">*</span></label>
-                                <input type="email" name="Email" class="form-control"
-                                       placeholder="votre@email.com" required />
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">Téléphone</label>
-                                <input type="tel" name="Telephone" class="form-control"
-                                       placeholder="06 00 00 00 00" />
-                            </div>
-                        </div>
-
-                        <!-- Dates -->
-                        <h6 class="fw-bold mb-3 border-bottom pb-2">
-                            <i class="fa-solid fa-calendar me-2"></i>Période de location
-                        </h6>
-
-                        <div class="row g-3 mb-4">
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">Date de début <span class="text-danger">*</span></label>
-                                <input type="date" name="DateDebut" class="form-control"
-                                       min="@DateTime.Now.ToString("yyyy-MM-dd")" required
-                                       id="dateDebut" />
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label fw-bold">Date de fin <span class="text-danger">*</span></label>
-                                <input type="date" name="DateFin" class="form-control"
-                                       min="@DateTime.Now.AddDays(1).ToString("yyyy-MM-dd")" required
-                                       id="dateFin" />
-                            </div>
-                            <div class="col-12">
-                                <div id="resumePrix" class="alert alert-success d-none">
-                                    <i class="fa-solid fa-calculator me-2"></i>
-                                    <span id="textePrix"></span>
+                            <!-- Dates -->
+                            <h6 class="fw-bold mb-3 border-bottom pb-2">
+                                <i class="fa-solid fa-calendar me-2"></i>Période de location
+                            </h6>
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">
+                                        Date de début <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="date" name="DateDebut" class="form-control"
+                                           min="@DateTime.Now.ToString("yyyy-MM-dd")"
+                                           required id="dateDebut" />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">
+                                        Date de fin <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="date" name="DateFin" class="form-control"
+                                           min="@DateTime.Now.AddDays(1).ToString("yyyy-MM-dd")"
+                                           required id="dateFin" />
                                 </div>
                             </div>
-                        </div>
 
-                        <!-- Notes -->
-                        <div class="mb-4">
-                            <label class="form-label fw-bold">Notes / Remarques</label>
-                            <textarea name="Notes" class="form-control" rows="3"
-                                      placeholder="Précisez votre chantier, lieu de livraison..."></textarea>
-                        </div>
+                            <!-- Résumé prix -->
+                            <div id="resumePrix" class="alert alert-success d-none mb-4">
+                                <i class="fa-solid fa-calculator me-2"></i>
+                                <span id="textePrix"></span>
+                            </div>
 
-                        <div class="d-flex gap-2">
-                            <button type="submit" class="btn btn-dark flex-grow-1">
-                                <i class="fa-solid fa-paper-plane me-2"></i>Envoyer ma demande
-                            </button>
-                            <a href="/" class="btn btn-outline-secondary">Annuler</a>
-                        </div>
+                            <!-- Notes -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">Notes / Remarques</label>
+                                <textarea name="Notes" class="form-control" rows="3"
+                                          placeholder="Chantier, lieu de livraison, besoins spécifiques..."></textarea>
+                            </div>
 
-                    </form>
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-dark flex-grow-1 py-2">
+                                    <i class="fa-solid fa-paper-plane me-2"></i>Envoyer ma demande
+                                </button>
+                                <a href="/" class="btn btn-outline-secondary">Annuler</a>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
 
+            <!-- Résumé machine -->
+            <div class="col-md-4">
+                @if (ViewBag.Machine != null)
+                {
+                    <div class="card sticky-top" style="top:80px;border:none;box-shadow:0 2px 12px rgba(0,0,0,0.08);">
+                        @{
+                            string img = ViewBag.Machine.ImageUrl?.ToString();
+                        }
+                        @if (!string.IsNullOrEmpty(img))
+                        {
+                            <img src="@img" alt="@ViewBag.Machine.Nom"
+                                 style="width:100%;height:160px;object-fit:cover;border-radius:8px 8px 0 0;" />
+                        }
+                        <div class="card-body">
+                            <h5 class="fw-bold">@ViewBag.Machine.Nom</h5>
+                            <p class="text-muted small mb-3">@ViewBag.Machine.Marque — @ViewBag.Machine.Modele</p>
+
+                            <div class="p-3 rounded mb-3" style="background:#f8f9fa;">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted">Tarif/jour</span>
+                                    <span class="fw-bold">@ViewBag.Machine.TarifJournalier DH</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-muted">Caution</span>
+                                    <span class="fw-bold text-danger">@ViewBag.Machine.MontantCaution DH</span>
+                                </div>
+                            </div>
+
+                            <div id="resumeCard" class="d-none">
+                                <hr />
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="text-muted small">Durée</span>
+                                    <span id="cardDuree" class="fw-bold small"></span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="text-muted small">Montant HT</span>
+                                    <span id="cardHT" class="fw-bold small"></span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-1">
+                                    <span class="text-muted small">TVA 20%</span>
+                                    <span id="cardTVA" class="fw-bold small"></span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span class="fw-bold">Total TTC</span>
+                                    <span id="cardTotal" class="fw-bold text-success fs-5"></span>
+                                </div>
+                            </div>
+
+                            <div class="alert alert-info mt-3 mb-0 small">
+                                <i class="fa-solid fa-circle-info me-1"></i>
+                                Vous recevrez le contrat PDF par email après confirmation.
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
         </div>
     </div>
 </div>
 
 @section Scripts {
     <script>
-        const tarifJournalier = @(ViewBag.Machine != null ? ViewBag.Machine.TarifJournalier : 0);
+        const tarif = @(ViewBag.Machine != null ? ViewBag.Machine.TarifJournalier : 0);
         const dateDebut = document.getElementById('dateDebut');
         const dateFin = document.getElementById('dateFin');
-        const resumePrix = document.getElementById('resumePrix');
-        const textePrix = document.getElementById('textePrix');
 
-        function calculerPrix() {
+        function calculer() {
             const d1 = new Date(dateDebut.value);
             const d2 = new Date(dateFin.value);
             if (d1 && d2 && d2 > d1) {
                 const duree = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
-                const ht = duree * tarifJournalier;
+                const ht = duree * tarif;
                 const tva = ht * 0.20;
                 const total = ht + tva;
-                textePrix.innerHTML = `<strong>${duree} jours</strong> — HT: ${ht.toLocaleString()} DH | TVA 20%: ${tva.toLocaleString()} DH | <strong>Total: ${total.toLocaleString()} DH</strong>`;
-                resumePrix.classList.remove('d-none');
+
+                document.getElementById('textePrix').innerHTML =
+                    `<strong>${duree} jours</strong> — HT: ${ht.toLocaleString()} DH | TVA: ${tva.toLocaleString()} DH | <strong>Total: ${total.toLocaleString()} DH</strong>`;
+                document.getElementById('resumePrix').classList.remove('d-none');
+
+                document.getElementById('cardDuree').textContent = duree + ' jours';
+                document.getElementById('cardHT').textContent = ht.toLocaleString() + ' DH';
+                document.getElementById('cardTVA').textContent = tva.toLocaleString() + ' DH';
+                document.getElementById('cardTotal').textContent = total.toLocaleString() + ' DH';
+                document.getElementById('resumeCard').classList.remove('d-none');
+
                 dateFin.min = dateDebut.value;
             } else {
-                resumePrix.classList.add('d-none');
+                document.getElementById('resumePrix').classList.add('d-none');
+                document.getElementById('resumeCard').classList.add('d-none');
             }
         }
 
-        dateDebut.addEventListener('change', calculerPrix);
-        dateFin.addEventListener('change', calculerPrix);
+        dateDebut.addEventListener('change', calculer);
+        dateFin.addEventListener('change', calculer);
     </script>
 }

@@ -1,6 +1,5 @@
 ﻿using LocationBTP.Models.Enums;
 using System.ComponentModel.DataAnnotations;
-using System.Diagnostics.Contracts;
 
 namespace LocationBTP.Models.Entities
 {
@@ -20,6 +19,10 @@ namespace LocationBTP.Models.Entities
 
         [StringLength(500)]
         public string Notes { get; set; }
+
+        // Token de suivi unique pour le client
+        [StringLength(100)]
+        public string TokenSuivi { get; set; } = Guid.NewGuid().ToString("N");
 
         // Clés étrangères
         public int ClientId { get; set; }

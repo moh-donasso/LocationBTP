@@ -535,6 +535,10 @@ namespace LocationBTP.Migrations
                     b.Property<int>("Statut")
                         .HasColumnType("int");
 
+                    b.Property<string>("TokenSuivi")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("AdministrateurId");

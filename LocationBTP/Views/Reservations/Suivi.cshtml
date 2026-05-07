@@ -1,0 +1,180 @@
+﻿@model LocationBTP.Models.Entities.Reservation
+@using LocationBTP.Models.Enums
+
+@{
+    ViewData["Title"] = "Suivi de réservation";
+    Layout = "_LayoutClient";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-9">
+
+        <!-- Header client -->
+        <div class="card mb-4" style="background:#000;color:#fff;border:none;">
+            <div class="card-body py-4 px-4">
+                <div class="row align-items-center">
+                    <div class="col">
+                        <h3 class="text-white mb-1">
+                            <i class="fa-solid fa-user me-2"></i>
+                            Bonjour @Model.Client?.Prenom @Model.Client?.Nom
+                        </h3>
+                        <p class="text-white-50 mb-0">
+                            <i class="fa-solid fa-envelope me-1"></i>@Model.Client?.Email
+                            @if (!string.IsNullOrEmpty(Model.Client?.Telephone))
+                            {
+                                <span class="ms-3">
+                                    <i class="fa-solid fa-phone me-1"></i>@Model.Client?.Telephone
+                                </span>
+                            }
+                        </p>
+                    </div>
+                    <div class="col-auto">
+                        <span class="badge bg-white text-dark fs-6">
+                            @(((IEnumerable<dynamic>)ViewBag.ToutesReservations).Count()) réservation(s)
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toutes les réservations -->
+        <h5 class="fw-bold mb-3">
+            <i class="fa-solid fa-calendar-check me-2"></i>Mes réservations
+        </h5>
+
+        @foreach (var r in (IEnumerable<LocationBTP.Models.Entities.Reservation>)ViewBag.ToutesReservations)
+        {
+            <div class="card mb-3" style="border:none;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+                <div class="card-body">
+                    <div class="row align-items-center">
+
+                        <!-- Machine -->
+                        <div class="col-md-3">
+                            <div class="fw-bold">@r.Machine?.Nom</div>
+                            <div class="text-muted small">@r.Machine?.Marque</div>
+                        </div>
+
+                        <!-- Dates -->
+                        <div class="col-md-3">
+                            <div class="text-muted small">Période</div>
+                            <div class="fw-bold">
+                                @r.DateDebut.ToString("dd/MM/yyyy")
+                                → @r.DateFin.ToString("dd/MM/yyyy")
+                            </div>
+                            <div class="text-muted small">@r.CalculerDuree() jours</div>
+                        </div>
+
+                        <!-- Statut réservation -->
+                        <div class="col-md-2">
+                            @switch (r.Statut)
+                            {
+                                case StatutReservation.EnAttente:
+                                    <span class="badge bg-warning text-dark">En attente</span>
+                                    break;
+                                case StatutReservation.Confirmee:
+                                    <span class="badge bg-success">Confirmée</span>
+                                    break;
+                                case StatutReservation.EnCours:
+                                    <span class="badge bg-primary">En cours</span>
+                                    break;
+                                case StatutReservation.Terminee:
+                                    <span class="badge bg-secondary">Terminée</span>
+                                    break;
+                                case StatutReservation.Annulee:
+                                    <span class="badge bg-danger">Annulée</span>
+                                    break;
+                            }
+                        </div>
+
+                        <!-- Caution -->
+                        <div class="col-md-2">
+                            @if (r.Contrat?.Caution != null)
+                            {
+                                @switch (r.Contrat.Caution.Statut)
+                                {
+                                    case StatutCaution.EnAttente:
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="fa-solid fa-shield me-1"></i>Caution en attente
+                                        </span>
+                                        break;
+                                    case StatutCaution.Versee:
+                                        <span class="badge bg-success">
+                                            <i class="fa-solid fa-shield me-1"></i>Caution versée
+                                        </span>
+                                        break;
+                                    case StatutCaution.ARemborser:
+                                        <span class="badge bg-info text-dark">
+                                            <i class="fa-solid fa-shield me-1"></i>Remboursement en cours
+                                        </span>
+                                        break;
+                                    case StatutCaution.Remboursee:
+                                        <span class="badge bg-success">
+                                            <i class="fa-solid fa-shield-check me-1"></i>Caution remboursée
+                                        </span>
+                                        break;
+                                    case StatutCaution.Retenue:
+                                        <span class="badge bg-danger">
+                                            <i class="fa-solid fa-shield me-1"></i>Caution retenue
+                                        </span>
+                                        break;
+                                }
+                            }
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="col-md-2 text-end">
+                            @if (r.Contrat?.FichierPDF != null)
+                            {
+                                <a href="@r.Contrat.FichierPDF" target="_blank"
+                                       class="btn btn-sm btn-dark">
+                                    <i class="fa-solid fa-file-pdf me-1"></i>Contrat PDF
+                                </a>
+                            }
+                            else if (r.Statut == StatutReservation.EnAttente)
+                            {
+                                <span class="text-muted small">
+                                    <i class="fa-solid fa-clock me-1"></i>En attente de confirmation
+                                </span>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Montant si contrat -->
+                    @if (r.Contrat != null)
+                    {
+                        <div class="border-top mt-3 pt-3">
+                            <div class="row g-2">
+                                <div class="col-auto">
+                                    <span class="text-muted small">Montant HT :</span>
+                                    <span class="fw-bold small ms-1">@r.Contrat.MontantHT.ToString("N2") DH</span>
+                                </div>
+                                <div class="col-auto">
+                                    <span class="text-muted small">TVA 20% :</span>
+                                    <span class="fw-bold small ms-1">@r.Contrat.TVA.ToString("N2") DH</span>
+                                </div>
+                                <div class="col-auto">
+                                    <span class="text-muted small">Total TTC :</span>
+                                    <span class="fw-bold ms-1 text-success">@r.Contrat.MontantTotal.ToString("N2") DH</span>
+                                </div>
+                                <div class="col-auto">
+                                    <span class="text-muted small">Caution :</span>
+                                    <span class="fw-bold ms-1 text-danger">@r.Contrat.Caution?.Montant.ToString("N2") DH</span>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <div class="text-center mt-4">
+            <a href="/" class="btn btn-outline-dark">
+                <i class="fa-solid fa-house me-2"></i>Retour au catalogue
+            </a>
+            <a href="/Reservations/Create" class="btn btn-dark ms-2">
+                <i class="fa-solid fa-calendar-plus me-2"></i>Nouvelle réservation
+            </a>
+        </div>
+
+    </div>
+</div>

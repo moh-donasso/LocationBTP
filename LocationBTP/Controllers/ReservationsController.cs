@@ -15,17 +15,20 @@ namespace LocationBTP.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly ContratService _contratService;
         private readonly NotificationService _notificationService;
+        private readonly EmailService _emailService;
 
         public ReservationsController(
             AppDbContext context,
             UserManager<ApplicationUser> userManager,
             ContratService contratService,
-            NotificationService notificationService)
+            NotificationService notificationService,
+            EmailService emailService)
         {
             _context = context;
             _userManager = userManager;
             _contratService = contratService;
             _notificationService = notificationService;
+            _emailService = emailService;
         }
 
         // GET: Reservations
@@ -74,10 +77,7 @@ namespace LocationBTP.Controllers
             string Nom, string Prenom, string Email, string Telephone,
             DateTime DateDebut, DateTime DateFin, string Notes, int MachineId)
         {
-            // 1. Trouver ou créer le client
-            var client = await _context.Clients
-                .FirstOrDefaultAsync(c => c.Email == Email);
-
+            var client = await _context.Clients.FirstOrDefaultAsync(c => c.Email == Email);
             if (client == null)
             {
                 client = new Client
@@ -93,7 +93,6 @@ namespace LocationBTP.Controllers
                 await _context.SaveChangesAsync();
             }
 
-            // 2. Vérifier conflit de dates
             var conflit = await _context.Reservations
                 .AnyAsync(r => r.MachineId == MachineId
                     && r.Statut != StatutReservation.Annulee
@@ -102,14 +101,13 @@ namespace LocationBTP.Controllers
 
             if (conflit)
             {
-                var machine = await _context.Machines.FindAsync(MachineId);
+                var machineCon = await _context.Machines.FindAsync(MachineId);
                 ViewBag.MachineId = MachineId;
-                ViewBag.Machine = machine;
+                ViewBag.Machine = machineCon;
                 ViewBag.Erreur = "Cette machine est déjà réservée sur ces dates.";
                 return View();
             }
 
-            // 3. Créer la réservation
             var reservation = new Reservation
             {
                 ClientId = client.Id,
@@ -118,19 +116,61 @@ namespace LocationBTP.Controllers
                 DateFin = DateFin,
                 Notes = Notes,
                 Statut = StatutReservation.EnAttente,
-                DateCreation = DateTime.Now
+                DateCreation = DateTime.Now,
+                TokenSuivi = Guid.NewGuid().ToString("N")
             };
 
             _context.Reservations.Add(reservation);
             await _context.SaveChangesAsync();
 
+            // Notification en base
             var machineNotif = await _context.Machines.FindAsync(MachineId);
             await _notificationService.EnvoyerNotification(
-                client.Id,
-                reservation.Id,
+                client.Id, reservation.Id,
                 "DemandeReservation",
-                $"Nouvelle demande de réservation pour {machineNotif?.Nom} du {DateDebut:dd/MM/yyyy} au {DateFin:dd/MM/yyyy}.",
+                $"Nouvelle demande pour {machineNotif?.Nom} du {DateDebut:dd/MM/yyyy} au {DateFin:dd/MM/yyyy}.",
                 "Système"
+            );
+
+            // Email avec lien de suivi
+            var lienSuivi = $"{Request.Scheme}://{Request.Host}/Reservations/Suivi/{reservation.TokenSuivi}";
+            var corpsEmail = $@"
+                <div style='font-family:Arial;max-width:600px;margin:auto;'>
+                    <div style='background:#000;color:#fff;padding:20px;'>
+                        <h2>LocationBTP</h2>
+                    </div>
+                    <div style='padding:20px;'>
+                        <h3>Demande reçue !</h3>
+                        <p>Bonjour <strong>{client.Prenom} {client.Nom}</strong>,</p>
+                        <p>Votre demande de réservation a bien été reçue et est en cours de traitement.</p>
+                        <table style='width:100%;border-collapse:collapse;margin:16px 0;'>
+                            <tr><td style='padding:8px;background:#f5f5f5;'><strong>Machine</strong></td>
+                                <td style='padding:8px;'>{machineNotif?.Nom}</td></tr>
+                            <tr><td style='padding:8px;background:#f5f5f5;'><strong>Du</strong></td>
+                                <td style='padding:8px;'>{DateDebut:dd/MM/yyyy}</td></tr>
+                            <tr><td style='padding:8px;background:#f5f5f5;'><strong>Au</strong></td>
+                                <td style='padding:8px;'>{DateFin:dd/MM/yyyy}</td></tr>
+                            <tr><td style='padding:8px;background:#f5f5f5;'><strong>Durée</strong></td>
+                                <td style='padding:8px;'>{(DateFin - DateDebut).Days} jours</td></tr>
+                        </table>
+                        <div style='text-align:center;margin:24px 0;'>
+                            <a href='{lienSuivi}'
+                               style='background:#000;color:#fff;padding:14px 28px;
+                                      text-decoration:none;border-radius:6px;font-weight:bold;'>
+                                Suivre ma réservation
+                            </a>
+                        </div>
+                        <p style='color:#666;font-size:13px;'>
+                            Ou copiez ce lien : <a href='{lienSuivi}'>{lienSuivi}</a>
+                        </p>
+                        <p>Cordialement,<br/><strong>L'équipe LocationBTP</strong></p>
+                    </div>
+                </div>";
+
+            await _emailService.EnvoyerAsync(
+                client.Email,
+                "Demande de réservation reçue — LocationBTP",
+                corpsEmail
             );
 
             return RedirectToAction("Confirmation", new { id = reservation.Id });
@@ -148,6 +188,33 @@ namespace LocationBTP.Controllers
             return View(reservation);
         }
 
+        // GET: Reservations/Suivi/{token}
+        public async Task<IActionResult> Suivi(string token)
+        {
+            if (string.IsNullOrEmpty(token)) return NotFound();
+
+            var reservation = await _context.Reservations
+                .Include(r => r.Client)
+                .Include(r => r.Machine)
+                .Include(r => r.Contrat)
+                    .ThenInclude(c => c.Caution)
+                .FirstOrDefaultAsync(r => r.TokenSuivi == token);
+
+            if (reservation == null) return NotFound();
+
+            // Toutes les réservations du même client
+            var toutesReservations = await _context.Reservations
+                .Include(r => r.Machine)
+                .Include(r => r.Contrat)
+                    .ThenInclude(c => c.Caution)
+                .Where(r => r.ClientId == reservation.ClientId)
+                .OrderByDescending(r => r.DateCreation)
+                .ToListAsync();
+
+            ViewBag.ToutesReservations = toutesReservations;
+            return View(reservation);
+        }
+
         // POST: Reservations/Confirmer/5
         [HttpPost]
         public async Task<IActionResult> Confirmer(int id)
@@ -159,10 +226,8 @@ namespace LocationBTP.Controllers
 
             if (reservation == null) return NotFound();
 
-            // Générer contrat + caution + PDF + email en une ligne
             await _contratService.GenererContrat(id);
 
-            // Créer notification
             await _notificationService.EnvoyerNotification(
                 reservation.ClientId,
                 reservation.Id,
@@ -191,7 +256,6 @@ namespace LocationBTP.Controllers
 
             await _context.SaveChangesAsync();
 
-            // Notification annulation
             await _notificationService.EnvoyerNotification(
                 reservation.ClientId,
                 reservation.Id,
@@ -241,23 +305,18 @@ namespace LocationBTP.Controllers
 
             if (caution == null) return NotFound();
 
-            // Rembourser la caution
             caution.Rembourser();
 
-            // Machine → Disponible automatiquement
             if (caution.Contrat?.Reservation?.Machine != null)
                 caution.Contrat.Reservation.Machine.Statut = StatutMachine.Disponible;
 
-            // Contrat → Terminé
             if (caution.Contrat != null)
                 caution.Contrat.Statut = StatutContrat.Termine;
 
-            // Réservation → Terminée
             if (caution.Contrat?.Reservation != null)
                 caution.Contrat.Reservation.Statut = StatutReservation.Terminee;
 
             await _context.SaveChangesAsync();
-
             return RedirectToAction(nameof(Details), new { id = caution.Contrat.ReservationId });
         }
 
