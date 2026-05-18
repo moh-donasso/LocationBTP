@@ -1,91 +1,105 @@
 ﻿@model IEnumerable<LocationBTP.Models.Entities.Machine>
+@using LocationBTP.Models.Enums
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Machines";
 }
 
-<h1>Index</h1>
-
-<p>
-    <a asp-action="Create" class="btn btn-success mb-3">
-        <i class="bi bi-plus-circle"></i> Nouvelle Machine
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="fa-solid fa-truck-monster me-2"></i>Parc Machines</h3>
+    <a asp-action="Create" class="btn btn-dark">
+        <i class="fa-solid fa-plus me-1"></i>Nouvelle Machine
     </a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Nom)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Reference)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Marque)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Modele)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.TarifJournalier)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.MontantCaution)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Statut)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Description)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Categorie)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Nom)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Reference)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Marque)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Modele)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.TarifJournalier)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.MontantCaution)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Statut)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Description)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Categorie.Nom)
-            </td>
-            <td>
-                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">
-                        <i class="bi bi-pencil"></i> Modifier
-                    </a>
-                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info ms-1">
-                        <i class="bi bi-eye"></i> Détails
-                    </a>
-                    <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger ms-1">
-                        <i class="bi bi-trash"></i> Supprimer
-                    </a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table table-vcenter card-table">
+            <thead>
+                <tr>
+                    <th>Machine</th>
+                    <th>Référence</th>
+                    <th>Matricule</th>
+                    <th>Catégorie</th>
+                    <th>Tarif/Jour</th>
+                    <th>Caution</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                {
+                                    <img src="@item.ImageUrl" alt="@item.Nom"
+                                         style="width:40px;height:40px;object-fit:cover;border-radius:6px;" />
+                                }
+                                else
+                                {
+                                    <div style="width:40px;height:40px;background:#1a1a1a;border-radius:6px;
+                                        display:flex;align-items:center;justify-content:center;">
+                                        <i class="fa-solid fa-truck-monster text-secondary" style="font-size:14px;"></i>
+                                    </div>
+                                }
+                                <div>
+                                    <div class="fw-bold">@item.Nom</div>
+                                    <div class="text-muted small">@item.Marque — @item.Modele</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="badge bg-secondary">@item.Reference</span></td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(item.Matricule))
+                            {
+                                <span class="badge bg-dark">@item.Matricule</span>
+                            }
+                            else
+                            {
+
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+                        <td>@item.Categorie?.Nom</td>
+                        <td class="fw-bold text-success">@item.TarifJournalier.ToString("N2") DH</td>
+                        <td>@item.MontantCaution.ToString("N2") DH</td>
+                        <td>
+                            @switch (item.Statut)
+                            {
+                                case StatutMachine.Disponible:
+                                    <span class="badge bg-success">Disponible</span>
+                                    break;
+                                case StatutMachine.Reservee:
+                                    <span class="badge bg-primary">Réservée</span>
+                                    break;
+                                case StatutMachine.EnMaintenance:
+                                    <span class="badge bg-warning text-dark">En maintenance</span>
+                                    break;
+                                case StatutMachine.HorsService:
+                                    <span class="badge bg-danger">Hors service</span>
+                                    break;
+                            }
+                        </td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@item.Id"
+                                   class="btn btn-sm btn-outline-dark">
+                                <i class="fa-solid fa-eye"></i>
+                            </a>
+                            <a asp-action="Edit" asp-route-id="@item.Id"
+                                   class="btn btn-sm btn-outline-primary ms-1">
+                                <i class="fa-solid fa-pen"></i>
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@item.Id"
+                                   class="btn btn-sm btn-outline-danger ms-1">
+                                <i class="fa-solid fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,4 +1,11 @@
-﻿<!DOCTYPE html>
+﻿@using LocationBTP.Data
+@using Microsoft.EntityFrameworkCore
+@inject AppDbContext _db
+
+@{
+    var nbNotifsBadge = await _db.Notifications.CountAsync(n => !n.EstLue);
+}
+<!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="utf-8" />
@@ -95,6 +102,10 @@
                             <a class="nav-link" asp-controller="Notifications" asp-action="Index">
                                 <span class="nav-link-title">
                                     <i class="fa-solid fa-bell me-2"></i>Notifications
+                                    @if (nbNotifsBadge > 0)
+                                    {
+                                        <span class="badge bg-danger ms-2">@nbNotifsBadge</span>
+                                    }
                                 </span>
                             </a>
                         </li>
@@ -142,10 +153,10 @@
                 </div>
             </div>
         </footer>
+        </div>
     </div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/@@tabler/core@@latest/dist/js/tabler.min.js"></script>
-@await RenderSectionAsync("Scripts", required: false)
+    <script src="https://cdn.jsdelivr.net/npm/@@tabler/core@@latest/dist/js/tabler.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

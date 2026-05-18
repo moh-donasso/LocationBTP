@@ -31,7 +31,17 @@ namespace LocationBTP.Controllers
                 email, password, false, false);
 
             if (result.Succeeded)
-                return RedirectToAction("Index", "Home");
+            {
+                var user = await _userManager.FindByEmailAsync(email);
+                var roles = await _userManager.GetRolesAsync(user);
+
+                if (roles.Contains("Admin"))
+                    return RedirectToAction("Index", "Home");
+                else if (roles.Contains("Technicien"))
+                    return RedirectToAction("Index", "Home");
+                else
+                    return RedirectToAction("Index", "Home");
+            }
 
             ViewBag.Error = "Email ou mot de passe incorrect !";
             return View();
@@ -41,7 +51,7 @@ namespace LocationBTP.Controllers
         public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
-            return RedirectToAction("Login");
+            return RedirectToAction("Index", "Home");
         }
     }
 }

@@ -50,20 +50,30 @@ namespace LocationBTP.Controllers
         }
 
         // GET: EtatDesLieux/Create
-        public IActionResult Create(int? contratId)
-        {
-            ViewData["ContratId"] = new SelectList(_context.Contrats
+        public IActionResult Create(int? contratId) {
+            // Seulement les contrats avec caution versée
+            // (machines qui sont sorties de l'entreprise)
+            var contratsActifs = _context.Contrats
                 .Include(c => c.Reservation)
                     .ThenInclude(r => r.Machine)
+                .Include(c => c.Caution)
+                .Where(c => c.Caution != null
+                    && c.Caution.Statut == StatutCaution.Versee)
                 .Select(c => new {
                     c.Id,
                     Libelle = c.Numero + " — " + c.Reservation.Machine.Nom
-                }), "Id", "Libelle", contratId);
+                        + " (" + c.Reservation.Machine.Reference + ")"
+                })
+                .ToList();
+
+            ViewData["ContratId"] = new SelectList(contratsActifs, "Id", "Libelle", contratId);
+
             ViewData["TechnicienId"] = new SelectList(_context.Techniciens
                 .Select(t => new {
                     t.Id,
                     Libelle = t.Nom + " " + t.Prenom
                 }), "Id", "Libelle");
+
             return View();
         }
 
@@ -127,21 +137,10 @@ namespace LocationBTP.Controllers
                                 contrat.Caution.Notes = "État des lieux retour conforme — remboursement à effectuer.";
                             }
 
-                            // Notification admin
-                            if (contrat.Reservation?.Client != null)
-                            {
-                                var notification = new Notification
-                                {
-                                    ClientId = contrat.Reservation.ClientId,
-                                    ReservationId = contrat.ReservationId,
-                                    Type = "RemboursementCaution",
-                                    Message = $"État des lieux retour conforme pour {contrat.Reservation.Machine?.Nom} — Caution de {contrat.Caution?.Montant:N2} DH à rembourser au client {contrat.Reservation.Client?.Nom} {contrat.Reservation.Client?.Prenom}.",
-                                    DateEnvoi = DateTime.Now,
-                                    EstLue = false,
-                                    Canal = "Système"
-                                };
-                                _context.Notifications.Add(notification);
-                            }
+                            // Machine → EnAttente (disparaît du catalogue
+                            // mais pas encore Disponible)
+                            if (contrat.Reservation?.Machine != null)
+                                contrat.Reservation.Machine.Statut = StatutMachine.HorsService;
                         }
                         else
                         {
@@ -149,24 +148,29 @@ namespace LocationBTP.Controllers
                             if (contrat.Caution != null)
                             {
                                 contrat.Caution.Statut = StatutCaution.Retenue;
-                                contrat.Caution.Notes = "État des lieux retour non conforme — caution retenue.";
+                                contrat.Caution.Notes = "État des lieux retour NON conforme — caution retenue.";
                             }
 
-                            // Notification admin
-                            if (contrat.Reservation?.Client != null)
+                            if (contrat.Reservation?.Machine != null)
+                                contrat.Reservation.Machine.Statut = StatutMachine.HorsService;
+                        }
+
+                        // Notification admin
+                        if (contrat.Reservation?.Client != null)
+                        {
+                            var notification = new Notification
                             {
-                                var notification = new Notification
-                                {
-                                    ClientId = contrat.Reservation.ClientId,
-                                    ReservationId = contrat.ReservationId,
-                                    Type = "CautionRetenue",
-                                    Message = $"État des lieux retour NON conforme pour {contrat.Reservation.Machine?.Nom} — Caution retenue.",
-                                    DateEnvoi = DateTime.Now,
-                                    EstLue = false,
-                                    Canal = "Système"
-                                };
-                                _context.Notifications.Add(notification);
-                            }
+                                ClientId = contrat.Reservation.ClientId,
+                                ReservationId = contrat.ReservationId,
+                                Type = etat.EstConforme ? "RemboursementCaution" : "CautionRetenue",
+                                Message = etat.EstConforme
+                                    ? $"État des lieux retour conforme pour {contrat.Reservation.Machine?.Nom} — Caution de {contrat.Caution?.Montant:N2} DH à rembourser."
+                                    : $"État des lieux retour NON conforme pour {contrat.Reservation.Machine?.Nom} — Caution retenue.",
+                                DateEnvoi = DateTime.Now,
+                                EstLue = false,
+                                Canal = "Système"
+                            };
+                            _context.Notifications.Add(notification);
                         }
 
                         await _context.SaveChangesAsync();

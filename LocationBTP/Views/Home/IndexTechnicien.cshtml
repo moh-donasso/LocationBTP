@@ -1,19 +1,112 @@
-﻿@{
-    ViewData["Title"] = "Tableau de bord Technicien";
+﻿@using LocationBTP.Models.Enums
+
+@{
+    ViewData["Title"] = "Techniciens";
 }
 
 <div class="row row-deck row-cards mb-4">
 
-    <!-- Machines en maintenance -->
+    <!-- Contrats à traiter — État des lieux DÉPART -->
+    @if (ViewBag.ContratsATraiter != null && ((IEnumerable<dynamic>)ViewBag.ContratsATraiter).Any())
+    {
+        <div class="col-12">
+            <div class="card border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h3 class="card-title mb-0">
+                        <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                        États des lieux DÉPART à effectuer
+                    </h3>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-vcenter card-table">
+                        <thead>
+                            <tr>
+                                <th>Contrat</th>
+                                <th>Machine</th>
+                                <th>Client</th>
+                                <th>Date début</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var c in ViewBag.ContratsATraiter)
+                            {
+                                <tr>
+                                    <td><span class="fw-bold">@c.Numero</span></td>
+                                    <td>@c.Reservation?.Machine?.Nom</td>
+                                    <td>@c.Reservation?.Client?.Nom @c.Reservation?.Client?.Prenom</td>
+                                    <td>@c.Reservation?.DateDebut.ToString("dd/MM/yyyy")</td>
+                                    <td>
+                                        <a href="/EtatDesLieux/Create?contratId=@c.Id"
+                                               class="btn btn-sm btn-warning text-dark fw-bold">
+                                            <i class="fa-solid fa-clipboard-check me-1"></i>
+                                            Faire l'état départ
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Contrats en cours — État des lieux RETOUR -->
+    @if (ViewBag.ContratsEnCours != null && ((IEnumerable<dynamic>)ViewBag.ContratsEnCours).Any())
+    {
+        <div class="col-12">
+            <div class="card border-info">
+                <div class="card-header" style="background:#0dcaf0;color:#000;">
+                    <h3 class="card-title mb-0">
+                        <i class="fa-solid fa-rotate-left me-2"></i>
+                        États des lieux RETOUR à effectuer
+                    </h3>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-vcenter card-table">
+                        <thead>
+                            <tr>
+                                <th>Contrat</th>
+                                <th>Machine</th>
+                                <th>Client</th>
+                                <th>Date fin</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var c in ViewBag.ContratsEnCours)
+                            {
+                                <tr>
+                                    <td><span class="fw-bold">@c.Numero</span></td>
+                                    <td>@c.Reservation?.Machine?.Nom</td>
+                                    <td>@c.Reservation?.Client?.Nom @c.Reservation?.Client?.Prenom</td>
+                                    <td>@c.Reservation?.DateFin.ToString("dd/MM/yyyy")</td>
+                                    <td>
+                                        <a href="/EtatDesLieux/Create?contratId=@c.Id"
+                                               class="btn btn-sm btn-info text-dark fw-bold">
+                                            <i class="fa-solid fa-clipboard-check me-1"></i>
+                                            Faire l'état retour
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Machines en Maintenance -->
     <div class="col-lg-6">
         <div class="card">
-            <div class="card-header">
-                <h3 class="card-title">
-                    <i class="fa-solid fa-wrench me-2"></i>
-                    Machines en Maintenance
+            <div class="card-header" style="background:#000;color:#fff;">
+                <h3 class="card-title mb-0">
+                    <i class="fa-solid fa-wrench me-2"></i>Machines en Maintenance
                 </h3>
                 <div class="card-options">
-                    <a href="/Maintenances/Create" class="btn btn-sm btn-dark">
+                    <a href="/Maintenances/Create" class="btn btn-sm btn-light">
                         <i class="fa-solid fa-plus me-1"></i>Nouvelle
                     </a>
                 </div>
@@ -72,10 +165,9 @@
     <!-- Maintenances en cours -->
     <div class="col-lg-6">
         <div class="card">
-            <div class="card-header">
-                <h3 class="card-title">
-                    <i class="fa-solid fa-list me-2"></i>
-                    Maintenances en Cours
+            <div class="card-header" style="background:#000;color:#fff;">
+                <h3 class="card-title mb-0">
+                    <i class="fa-solid fa-list me-2"></i>Maintenances en Cours
                 </h3>
             </div>
             <div class="card-body p-0">
@@ -133,13 +225,12 @@
     <!-- Derniers états des lieux -->
     <div class="col-12">
         <div class="card">
-            <div class="card-header">
-                <h3 class="card-title">
-                    <i class="fa-solid fa-clipboard-list me-2"></i>
-                    Derniers États des Lieux
+            <div class="card-header" style="background:#000;color:#fff;">
+                <h3 class="card-title mb-0">
+                    <i class="fa-solid fa-clipboard-list me-2"></i>Derniers États des Lieux
                 </h3>
                 <div class="card-options">
-                    <a href="/EtatDesLieux/Create" class="btn btn-sm btn-dark">
+                    <a href="/EtatDesLieux/Create" class="btn btn-sm btn-light">
                         <i class="fa-solid fa-plus me-1"></i>Nouveau
                     </a>
                 </div>
@@ -149,8 +240,10 @@
                     <thead>
                         <tr>
                             <th>Type</th>
+                            <th>Machine</th>
                             <th>Date</th>
                             <th>Conforme</th>
+                            <th>Photos</th>
                             <th>Action</th>
                         </tr>
                     </thead>
@@ -161,7 +254,17 @@
                             foreach (var e in ViewBag.EtatsDesLieux)
                             {
                                 <tr>
-                                    <td>@e.Type</td>
+                                    <td>
+                                        @if (e.Type.ToString() == "Depart")
+                                        {
+                                            <span class="badge bg-primary">Départ</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">Retour</span>
+                                        }
+                                    </td>
+                                    <td>@e.Contrat?.Reservation?.Machine?.Nom</td>
                                     <td>@e.Date.ToString("dd/MM/yyyy")</td>
                                     <td>
                                         @if (e.EstConforme)
@@ -178,6 +281,12 @@
                                         }
                                     </td>
                                     <td>
+                                        <span class="badge bg-secondary">
+                                            <i class="fa-solid fa-camera me-1"></i>
+                                            @(((IEnumerable<dynamic>)e.Photos)?.Count() ?? 0)
+                                        </span>
+                                    </td>
+                                    <td>
                                         <a href="/EtatDesLieux/Details/@e.Id"
                                                class="btn btn-sm btn-outline-dark">
                                             <i class="fa-solid fa-eye me-1"></i>Détails
@@ -189,7 +298,7 @@
                         else
                         {
                             <tr>
-                                <td colspan="4" class="text-center text-muted py-3">
+                                <td colspan="6" class="text-center text-muted py-3">
                                     <i class="fa-solid fa-clipboard text-muted me-2"></i>
                                     Aucun état des lieux
                                 </td>

@@ -355,6 +355,10 @@ namespace LocationBTP.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("Matricule")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<string>("Modele")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");

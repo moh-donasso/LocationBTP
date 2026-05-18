@@ -20,8 +20,8 @@ namespace LocationBTP.Services
                 container.Page(page =>
                 {
                     page.Size(PageSizes.A4);
-                    page.Margin(2, Unit.Centimetre);
-                    page.DefaultTextStyle(x => x.FontSize(11));
+                    page.Margin(1.5f, Unit.Centimetre);
+                    page.DefaultTextStyle(x => x.FontSize(10));
 
                     page.Header().Row(row =>
                     {
@@ -40,9 +40,8 @@ namespace LocationBTP.Services
 
                     page.Content().PaddingVertical(1, Unit.Centimetre).Column(col =>
                     {
-                        col.Item().BorderBottom(2).BorderColor("#000000").PaddingBottom(10).Text("");
 
-                        col.Item().PaddingTop(20).Text("INFORMATIONS CLIENT").Bold().FontSize(13);
+                        col.Item().PaddingTop(12).Text("INFORMATIONS CLIENT").Bold().FontSize(13);
                         col.Item().PaddingTop(8).Table(table =>
                         {
                             table.ColumnsDefinition(c => { c.RelativeColumn(); c.RelativeColumn(); });
@@ -54,7 +53,7 @@ namespace LocationBTP.Services
                             table.Cell().Padding(5).Text(client?.Telephone ?? "-");
                         });
 
-                        col.Item().PaddingTop(20).Text("MACHINE LOUÉE").Bold().FontSize(13);
+                        col.Item().PaddingTop(12).Text("MACHINE LOUÉE").Bold().FontSize(13);
                         col.Item().PaddingTop(8).Table(table =>
                         {
                             table.ColumnsDefinition(c => { c.RelativeColumn(); c.RelativeColumn(); });
@@ -66,7 +65,7 @@ namespace LocationBTP.Services
                             table.Cell().Padding(5).Text(machine?.Reference ?? "-");
                         });
 
-                        col.Item().PaddingTop(20).Text("DÉTAILS DE LA LOCATION").Bold().FontSize(13);
+                        col.Item().PaddingTop(12).Text("DÉTAILS DE LA LOCATION").Bold().FontSize(13);
                         col.Item().PaddingTop(8).Table(table =>
                         {
                             table.ColumnsDefinition(c => { c.RelativeColumn(); c.RelativeColumn(); });
@@ -80,7 +79,7 @@ namespace LocationBTP.Services
                             table.Cell().Padding(5).Text($"{machine?.TarifJournalier:N2} DH");
                         });
 
-                        col.Item().PaddingTop(20).Text("RÉCAPITULATIF FINANCIER").Bold().FontSize(13);
+                        col.Item().PaddingTop(12).Text("RÉCAPITULATIF FINANCIER").Bold().FontSize(13);
                         col.Item().PaddingTop(8).Table(table =>
                         {
                             table.ColumnsDefinition(c => { c.RelativeColumn(); c.ConstantColumn(150); });

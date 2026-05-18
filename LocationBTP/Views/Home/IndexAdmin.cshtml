@@ -1,21 +1,75 @@
-﻿@{
+﻿@using LocationBTP.Models.Enums
+
+@{
     ViewData["Title"] = "Dashboard";
 }
 
-<!-- Statistiques -->
+<!-- Alerte cautions à rembourser -->
+@if (ViewBag.NbCautionsARemborser > 0)
+{
+    <div class="alert alert-warning alert-dismissible mb-4">
+        <div class="d-flex align-items-center">
+            <i class="fa-solid fa-triangle-exclamation fa-2x me-3"></i>
+            <div>
+                <h4 class="alert-title">
+                    @ViewBag.NbCautionsARemborser caution(s) à rembourser
+                </h4>
+                <div class="text-muted">
+                    Des états des lieux retour conformes ont été effectués.
+                </div>
+            </div>
+            <a href="/Cautions" class="btn btn-warning ms-auto">
+                <i class="fa-solid fa-money-bill me-1"></i>Gérer les cautions
+            </a>
+        </div>
+    </div>
+}
+
+<!-- Alerte réservations en attente -->
+@if (ViewBag.NbReservationsEnAttente > 0)
+{
+    <div class="alert alert-info alert-dismissible mb-4">
+        <div class="d-flex align-items-center">
+            <i class="fa-solid fa-clock fa-2x me-3"></i>
+            <div>
+                <h4 class="alert-title">
+                    @ViewBag.NbReservationsEnAttente réservation(s) en attente
+                </h4>
+                <div class="text-muted">Des clients attendent votre confirmation.</div>
+            </div>
+            <a href="/Reservations" class="btn btn-info ms-auto">
+                <i class="fa-solid fa-calendar-check me-1"></i>Voir les réservations
+            </a>
+        </div>
+    </div>
+}
+
+<!-- Stats principales -->
 <div class="row row-deck row-cards mb-4">
+
     <div class="col-sm-6 col-lg-3">
         <div class="card">
             <div class="card-body">
-                <div class="d-flex align-items-center">
-                    <div class="subheader">Machines</div>
+                <div class="d-flex align-items-center mb-3">
+                    <div class="subheader">Parc Machines</div>
                 </div>
-                <div class="h1 mb-3">@ViewBag.NbMachines</div>
-                <div class="d-flex mb-2">
-                    <div>Total du parc</div>
+                <div class="d-flex align-items-baseline">
+                    <div class="h1 mb-0 me-2">@ViewBag.NbMachines</div>
+                    <div class="text-muted">machines</div>
                 </div>
-                <a href="/Machines" class="btn btn-primary btn-sm w-100">
-                    <i class="fa-solid fa-truck-monster me-2"></i>Voir les machines
+                <div class="row mt-3 g-1">
+                    <div class="col-4 text-center">
+                        <div class="badge bg-success w-100">@ViewBag.NbMachinesDisponibles dispo</div>
+                    </div>
+                    <div class="col-4 text-center">
+                        <div class="badge bg-primary w-100">@ViewBag.NbMachinesReservees louées</div>
+                    </div>
+                    <div class="col-4 text-center">
+                        <div class="badge bg-warning text-dark w-100">@ViewBag.NbMachinesMaintenance maint.</div>
+                    </div>
+                </div>
+                <a href="/Machines" class="btn btn-dark btn-sm w-100 mt-3">
+                    <i class="fa-solid fa-truck-monster me-1"></i>Gérer le parc
                 </a>
             </div>
         </div>
@@ -24,13 +78,25 @@
     <div class="col-sm-6 col-lg-3">
         <div class="card">
             <div class="card-body">
-                <div class="subheader">Reservations</div>
-                <div class="h1 mb-3">@ViewBag.NbReservations</div>
-                <div class="d-flex mb-2">
-                    <div>Total reservations</div>
+                <div class="subheader mb-3">Réservations</div>
+                <div class="d-flex align-items-baseline">
+                    <div class="h1 mb-0 me-2">@ViewBag.NbReservations</div>
+                    <div class="text-muted">total</div>
                 </div>
-                <a href="/Reservations" class="btn btn-primary btn-sm w-100">
-                    <i class="fa-solid fa-calendar-check me-2"></i>Voir les reservations
+                <div class="row mt-3 g-1">
+                    <div class="col-6 text-center">
+                        <div class="badge bg-warning text-dark w-100">
+                            @ViewBag.NbReservationsEnAttente en attente
+                        </div>
+                    </div>
+                    <div class="col-6 text-center">
+                        <div class="badge bg-success w-100">
+                            @ViewBag.NbReservationsConfirmees confirmées
+                        </div>
+                    </div>
+                </div>
+                <a href="/Reservations" class="btn btn-dark btn-sm w-100 mt-3">
+                    <i class="fa-solid fa-calendar-check me-1"></i>Gérer les réservations
                 </a>
             </div>
         </div>
@@ -39,13 +105,16 @@
     <div class="col-sm-6 col-lg-3">
         <div class="card">
             <div class="card-body">
-                <div class="subheader">Clients</div>
-                <div class="h1 mb-3">@ViewBag.NbClients</div>
-                <div class="d-flex mb-2">
-                    <div>Total clients</div>
+                <div class="subheader mb-3">Clients</div>
+                <div class="d-flex align-items-baseline">
+                    <div class="h1 mb-0 me-2">@ViewBag.NbClients</div>
+                    <div class="text-muted">clients</div>
                 </div>
-                <a href="/Clients" class="btn btn-primary btn-sm w-100">
-                    <i class="fa-solid fa-users me-2"></i>Voir les clients
+                <div class="mt-3">
+                    <div class="text-muted small">Clients enregistrés dans le système</div>
+                </div>
+                <a href="/Clients" class="btn btn-dark btn-sm w-100 mt-3">
+                    <i class="fa-solid fa-users me-1"></i>Gérer les clients
                 </a>
             </div>
         </div>
@@ -54,129 +123,218 @@
     <div class="col-sm-6 col-lg-3">
         <div class="card">
             <div class="card-body">
-                <div class="subheader">Maintenances en cours</div>
-                <div class="h1 mb-3">@ViewBag.NbMaintenances</div>
-                <div class="d-flex mb-2">
-                    <div>Machines en maintenance</div>
+                <div class="subheader mb-3">Chiffre d'affaires</div>
+                <div class="d-flex align-items-baseline">
+                    <div class="h1 mb-0 me-2">
+                        @((ViewBag.ChiffreAffaires ?? 0m).ToString("N0"))
+                    </div>
+                    <div class="text-muted">DH</div>
                 </div>
-                <a href="/Maintenances" class="btn btn-primary btn-sm w-100">
-                    <i class="fa-solid fa-wrench me-2"></i>Voir les maintenances
+                <div class="mt-3">
+                    <div class="text-muted small">Sur @ViewBag.NbContrats contrat(s) terminé(s)</div>
+                </div>
+                <a href="/Contrats" class="btn btn-dark btn-sm w-100 mt-3">
+                    <i class="fa-solid fa-file-contract me-1"></i>Voir les contrats
                 </a>
             </div>
         </div>
     </div>
+
 </div>
 
-<div class="row row-deck row-cards">
+<div class="row row-deck row-cards mb-4">
 
     <!-- Dernières réservations -->
-    <div class="col-lg-7">
+    <div class="col-lg-8">
         <div class="card">
-            <div class="card-header">
-                <h3 class="card-title">
-                    <i class="fa-solid fa-calendar-check me-2"></i>
-                    Dernieres Reservations
+            <div class="card-header" style="background:#000;color:#fff;">
+                <h3 class="card-title mb-0">
+                    <i class="fa-solid fa-calendar-check me-2"></i>Dernières Réservations
                 </h3>
                 <div class="card-options">
-                    <a href="/Reservations" class="btn btn-sm btn-outline-secondary">
-                        Voir tout
-                    </a>
+                    <a href="/Reservations" class="btn btn-sm btn-light">Voir tout</a>
                 </div>
             </div>
             <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-vcenter card-table">
-                        <thead>
-                            <tr>
-                                <th>Client</th>
-                                <th>Machine</th>
-                                <th>Date debut</th>
-                                <th>Date fin</th>
-                                <th>Statut</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @if (ViewBag.DernieresReservations != null)
-                            {
-                                foreach (var r in ViewBag.DernieresReservations)
-                                {
-                                    <tr>
-                                        <td>@r.Client?.Nom @r.Client?.Prenom</td>
-                                        <td>@r.Machine?.Nom</td>
-                                        <td>@r.DateDebut.ToString("dd/MM/yyyy")</td>
-                                        <td>@r.DateFin.ToString("dd/MM/yyyy")</td>
-                                        <td>
-                                            <span class="badge bg-dark">
-                                                @r.Statut
-                                            </span>
-                                        </td>
-                                    </tr>
-                                }
-                            }
-                            else
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr>
+                            <th>Client</th>
+                            <th>Machine</th>
+                            <th>Période</th>
+                            <th>Statut</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (ViewBag.DernieresReservations != null)
+                        {
+                            foreach (var r in ViewBag.DernieresReservations)
                             {
                                 <tr>
-                                    <td colspan="5" class="text-center text-muted">
-                                        Aucune reservation
+                                    <td>
+                                        <div class="fw-bold">@r.Client?.Nom @r.Client?.Prenom</div>
+                                        <div class="text-muted small">@r.Client?.Email</div>
+                                    </td>
+                                    <td>@r.Machine?.Nom</td>
+                                    <td>
+                                        <div class="small">@r.DateDebut.ToString("dd/MM/yy") → @r.DateFin.ToString("dd/MM/yy")</div>
+                                        <div class="text-muted small">@((r.DateFin - r.DateDebut).Days) jours</div>
+                                    </td>
+                                    <td>
+                                        @switch ((StatutReservation)r.Statut)
+                                        {
+                                            case StatutReservation.EnAttente:
+                                                <span class="badge bg-warning text-dark">En attente</span>
+                                                break;
+                                            case StatutReservation.Confirmee:
+                                                <span class="badge bg-success">Confirmée</span>
+                                                break;
+                                            case StatutReservation.Terminee:
+                                                <span class="badge bg-secondary">Terminée</span>
+                                                break;
+                                            case StatutReservation.Annulee:
+                                                <span class="badge bg-danger">Annulée</span>
+                                                break;
+                                            default:
+                                                <span class="badge bg-dark">@r.Statut</span>
+                                                break;
+                                        }
+                                    </td>
+                                    <td>
+                                        <a href="/Reservations/Details/@r.Id"
+                                               class="btn btn-sm btn-outline-dark">
+                                            <i class="fa-solid fa-eye"></i>
+                                        </a>
                                     </td>
                                 </tr>
                             }
-                        </tbody>
-                    </table>
-                </div>
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-3">
+                                    Aucune réservation
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
 
-    <!-- Machines disponibles -->
-    <div class="col-lg-5">
+    <!-- Cautions à rembourser -->
+    <div class="col-lg-4">
         <div class="card">
-            <div class="card-header">
-                <h3 class="card-title">
+            <div class="card-header" style="background:#000;color:#fff;">
+                <h3 class="card-title mb-0">
+                    <i class="fa-solid fa-shield-halved me-2"></i>Cautions
+                </h3>
+                <div class="card-options">
+                    <a href="/Cautions" class="btn btn-sm btn-light">Voir tout</a>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                @if (ViewBag.CautionsARemborser != null &&
+                     ((IEnumerable<dynamic>)ViewBag.CautionsARemborser).Any())
+                {
+                    foreach (var c in ViewBag.CautionsARemborser)
+                    {
+                        <div class="p-3 border-bottom">
+                            <div class="fw-bold small">
+                                @c.Contrat?.Reservation?.Client?.Nom
+                                @c.Contrat?.Reservation?.Client?.Prenom
+                            </div>
+                            <div class="text-muted small">@c.Contrat?.Reservation?.Machine?.Nom</div>
+                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                <span class="fw-bold text-success">@c.Montant.ToString("N2") DH</span>
+                                <form asp-controller="Cautions" asp-action="Rembourser"
+                                      asp-route-id="@c.Id" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-success"
+                                            onclick="return confirm('Rembourser cette caution ?')">
+                                        <i class="fa-solid fa-money-bill me-1"></i>Rembourser
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="text-center text-muted py-4">
+                        <i class="fa-solid fa-circle-check fa-2x text-success mb-2"></i>
+                        <p class="mb-0">Aucune caution à rembourser</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Machines disponibles -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header" style="background:#000;color:#fff;">
+                <h3 class="card-title mb-0">
                     <i class="fa-solid fa-truck-monster me-2"></i>
-                    Machines Disponibles
+                    Machines Disponibles (@ViewBag.NbMachinesDisponibles)
                 </h3>
                 <div class="card-options">
-                    <a href="/Machines" class="btn btn-sm btn-outline-secondary">
-                        Voir tout
+                    <a href="/Machines/Create" class="btn btn-sm btn-light">
+                        <i class="fa-solid fa-plus me-1"></i>Nouvelle machine
                     </a>
                 </div>
             </div>
             <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-vcenter card-table">
-                        <thead>
-                            <tr>
-                                <th>Machine</th>
-                                <th>Categorie</th>
-                                <th>Tarif/Jour</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @if (ViewBag.MachinesDisponibles != null)
-                            {
-                                foreach (var m in ViewBag.MachinesDisponibles)
-                                {
-                                    <tr>
-                                        <td>@m.Nom</td>
-                                        <td>@m.Categorie?.Nom</td>
-                                        <td>@m.TarifJournalier DH</td>
-                                    </tr>
-                                }
-                            }
-                            else
+                <table class="table table-vcenter card-table">
+                    <thead>
+                        <tr>
+                            <th>Machine</th>
+                            <th>Référence</th>
+                            <th>Catégorie</th>
+                            <th>Tarif/Jour</th>
+                            <th>Caution</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (ViewBag.MachinesDisponibles != null)
+                        {
+                            foreach (var m in ViewBag.MachinesDisponibles)
                             {
                                 <tr>
-                                    <td colspan="3" class="text-center text-muted">
-                                        Aucune machine disponible
+                                    <td>
+                                        <div class="fw-bold">@m.Nom</div>
+                                        <div class="text-muted small">@m.Marque — @m.Modele</div>
+                                    </td>
+                                    <td><span class="badge bg-secondary">@m.Reference</span></td>
+                                    <td>@m.Categorie?.Nom</td>
+                                    <td class="text-success fw-bold">@m.TarifJournalier.ToString("N2") DH</td>
+                                    <td>@m.MontantCaution.ToString("N2") DH</td>
+                                    <td>
+                                        <a href="/Machines/Edit/@m.Id"
+                                               class="btn btn-sm btn-outline-dark">
+                                            <i class="fa-solid fa-pen"></i>
+                                        </a>
                                     </td>
                                 </tr>
                             }
-                        </tbody>
-                    </table>
-                </div>
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-3">
+                                    Aucune machine disponible
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
-
 </div>

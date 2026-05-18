@@ -16,6 +16,9 @@ namespace LocationBTP.Models.Entities
         [StringLength(50)]
         public string Reference { get; set; }
 
+        [StringLength(50)]
+        public string Matricule { get; set; }
+
         [StringLength(100)]
         public string Marque { get; set; }
 

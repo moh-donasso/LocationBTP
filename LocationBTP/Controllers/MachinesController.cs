@@ -57,7 +57,7 @@ namespace LocationBTP.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Nom,Reference,Marque,Modele,TarifJournalier,MontantCaution,Statut,Description,ImageUrl,CategorieId")] Machine machine)
+        public async Task<IActionResult> Create([Bind("Id,Nom,Reference,Matricule,Marque,Modele,TarifJournalier,MontantCaution,Statut,Description,ImageUrl,CategorieId")] Machine machine)
         {
             if (ModelState.IsValid)
             {
@@ -91,7 +91,7 @@ namespace LocationBTP.Controllers
         // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Nom,Reference,Marque,Modele,TarifJournalier,MontantCaution,Statut,Description,ImageUrl,CategorieId")] Machine machine)
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Nom,Reference,Matricule,Marque,Modele,TarifJournalier,MontantCaution,Statut,Description,ImageUrl,CategorieId")] Machine machine)
         {
             if (id != machine.Id)
             {

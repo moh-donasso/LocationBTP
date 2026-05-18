@@ -2,89 +2,163 @@
 @using LocationBTP.Models.Enums
 
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Modifier — " + Model.Nom;
 }
 
-<h1>Edit</h1>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3><i class="fa-solid fa-pen me-2"></i>Modifier : @Model.Nom</h3>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="fa-solid fa-arrow-left me-1"></i>Retour
+    </a>
+</div>
 
-<h4>Machine</h4>
-<hr />
 <div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="Id" />
-            <div class="form-group">
-                <label asp-for="Nom" class="control-label"></label>
-                <input asp-for="Nom" class="form-control" />
-                <span asp-validation-for="Nom" class="text-danger"></span>
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header" style="background:#000;color:#fff;">
+                <h5 class="mb-0">Modifier les informations</h5>
             </div>
-            <div class="form-group">
-                <label asp-for="Reference" class="control-label"></label>
-                <input asp-for="Reference" class="form-control" />
-                <span asp-validation-for="Reference" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Marque" class="control-label"></label>
-                <input asp-for="Marque" class="form-control" />
-                <span asp-validation-for="Marque" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Modele" class="control-label"></label>
-                <input asp-for="Modele" class="form-control" />
-                <span asp-validation-for="Modele" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="TarifJournalier" class="control-label"></label>
-                <input asp-for="TarifJournalier" class="form-control" />
-                <span asp-validation-for="TarifJournalier" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="MontantCaution" class="control-label"></label>
-                <input asp-for="MontantCaution" class="form-control" />
-                <span asp-validation-for="MontantCaution" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Statut" class="control-label"></label>
-                <select asp-for="Statut" class="form-control"
-                        asp-items="Html.GetEnumSelectList<StatutMachine>()">
-                </select>                <span asp-validation-for="Statut" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Description" class="control-label"></label>
-                <input asp-for="Description" class="form-control" />
-                <span asp-validation-for="Description" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="ImageUrl" class="control-label">Image (URL)</label>
-                <input asp-for="ImageUrl" class="form-control"
-                       placeholder="https://exemple.com/image.jpg" />
-                @if (!string.IsNullOrEmpty(Model?.ImageUrl))
-                {
-                    <div class="mt-2">
-                        <small class="text-muted">Aperçu actuel :</small><br />
-                        <img src="@Model.ImageUrl" alt="Aperçu"
-                             style="height:120px; object-fit:cover; border-radius:6px; border:1px solid #ddd;" />
+            <div class="card-body">
+                <form asp-action="Edit">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    <input type="hidden" asp-for="Id" />
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="Nom" class="form-label fw-bold">Nom</label>
+                            <input asp-for="Nom" class="form-control" />
+                            <span asp-validation-for="Nom" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Reference" class="form-label fw-bold">Référence</label>
+                            <input asp-for="Reference" class="form-control" />
+                            <span asp-validation-for="Reference" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Matricule" class="form-label fw-bold">Matricule</label>
+                            <input asp-for="Matricule" class="form-control" placeholder="Ex: MAT-2024-001" />
+                            <span asp-validation-for="Matricule" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Marque" class="form-label fw-bold">Marque</label>
+                            <input asp-for="Marque" class="form-control" />
+                            <span asp-validation-for="Marque" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Modele" class="form-label fw-bold">Modèle</label>
+                            <input asp-for="Modele" class="form-control" />
+                            <span asp-validation-for="Modele" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="CategorieId" class="form-label fw-bold">Catégorie</label>
+                            <select asp-for="CategorieId" class="form-control" asp-items="ViewBag.CategorieId"></select>
+                            <span asp-validation-for="CategorieId" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="TarifJournalier" class="form-label fw-bold">Tarif Journalier (DH)</label>
+                            <div class="input-group">
+                                <input asp-for="TarifJournalier" class="form-control" />
+                                <span class="input-group-text">DH/jour</span>
+                            </div>
+                            <span asp-validation-for="TarifJournalier" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="MontantCaution" class="form-label fw-bold">Montant Caution (DH)</label>
+                            <div class="input-group">
+                                <input asp-for="MontantCaution" class="form-control" />
+                                <span class="input-group-text">DH</span>
+                            </div>
+                            <span asp-validation-for="MontantCaution" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Statut" class="form-label fw-bold">Statut</label>
+                            <select asp-for="Statut" class="form-control"
+                                    asp-items="Html.GetEnumSelectList<StatutMachine>()">
+                            </select>
+                            <span asp-validation-for="Statut" class="text-danger"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Description" class="form-label fw-bold">Description</label>
+                            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="ImageUrl" class="form-label fw-bold">
+                                <i class="fa-solid fa-image me-1"></i>Image (URL)
+                            </label>
+                            <input asp-for="ImageUrl" class="form-control"
+                                   placeholder="https://exemple.com/image.jpg"
+                                   id="imageUrlInput" />
+                            @if (!string.IsNullOrEmpty(Model?.ImageUrl))
+                            {
+                                <div class="mt-2" id="previewImage">
+                                    <small class="text-muted">Aperçu actuel :</small><br />
+                                    <img id="imgPreview" src="@Model.ImageUrl" alt="Aperçu"
+                                         style="height:120px;object-fit:cover;border-radius:6px;border:1px solid #ddd;" />
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="mt-2 d-none" id="previewImage">
+                                    <small class="text-muted">Aperçu :</small><br />
+                                    <img id="imgPreview" src="" alt="Aperçu"
+                                         style="height:120px;object-fit:cover;border-radius:6px;border:1px solid #ddd;" />
+                                </div>
+                            }
+                            <span asp-validation-for="ImageUrl" class="text-danger"></span>
+                        </div>
                     </div>
-                }
-                <span asp-validation-for="ImageUrl" class="text-danger"></span>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-dark">
+                            <i class="fa-solid fa-save me-1"></i>Enregistrer
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Annuler</a>
+                        <a asp-action="Delete" asp-route-id="@Model.Id"
+                               class="btn btn-outline-danger ms-auto">
+                            <i class="fa-solid fa-trash me-1"></i>Supprimer
+                        </a>
+                    </div>
+                </form>
             </div>
-            <div class="form-group">
-                <label asp-for="CategorieId" class="control-label"></label>
-                <select asp-for="CategorieId" class="form-control" asp-items="ViewBag.CategorieId"></select>
-                <span asp-validation-for="CategorieId" class="text-danger"></span>
+        </div>
+    </div>
+
+    <!-- Aperçu machine -->
+    <div class="col-md-4">
+        <div class="card" style="border:none;background:#f8f9fa;">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3">Aperçu actuel</h6>
+                <dl class="row small">
+                    <dt class="col-5 text-muted">Référence</dt>
+                    <dd class="col-7">@Model.Reference</dd>
+                    <dt class="col-5 text-muted">Matricule</dt>
+                    <dd class="col-7">@(Model.Matricule ?? "—")</dd>
+                    <dt class="col-5 text-muted">Catégorie</dt>
+                    <dd class="col-7">@Model.Categorie?.Nom</dd>
+                    <dt class="col-5 text-muted">Tarif/jour</dt>
+                    <dd class="col-7 text-success fw-bold">@Model.TarifJournalier.ToString("N2") DH</dd>
+                    <dt class="col-5 text-muted">Caution</dt>
+                    <dd class="col-7">@Model.MontantCaution.ToString("N2") DH</dd>
+                </dl>
             </div>
-            <div class="form-group">
-                <input type="submit" value="Save" class="btn btn-primary" />
-            </div>
-        </form>
+        </div>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        document.getElementById('imageUrlInput').addEventListener('input', function () {
+            const url = this.value.trim();
+            const preview = document.getElementById('previewImage');
+            const img = document.getElementById('imgPreview');
+            if (url) {
+                img.src = url;
+                preview.classList.remove('d-none');
+            }
+        });
+    </script>
 }

@@ -96,6 +96,7 @@ namespace LocationBTP.Controllers
             var conflit = await _context.Reservations
                 .AnyAsync(r => r.MachineId == MachineId
                     && r.Statut != StatutReservation.Annulee
+                    && r.Statut != StatutReservation.Terminee
                     && r.DateDebut < DateFin
                     && r.DateFin > DateDebut);
 

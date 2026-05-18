@@ -118,6 +118,27 @@
                             <span class="badge bg-success">@contrat.Statut</span>
                         </dd>
                     </dl>
+
+                    <!-- Bouton PDF -->
+                    @if (!string.IsNullOrEmpty(contrat.FichierPDF))
+                    {
+                        <div class="mt-3 d-flex gap-2">
+                            <a href="@contrat.FichierPDF" target="_blank"
+                                   class="btn btn-dark">
+                                <i class="fa-solid fa-file-pdf me-2"></i>Voir le contrat PDF
+                            </a>
+                            <a href="@contrat.FichierPDF" download
+                                   class="btn btn-outline-dark">
+                                <i class="fa-solid fa-download me-2"></i>Télécharger
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning mt-3 mb-0">
+                            <i class="fa-solid fa-clock me-2"></i>PDF en cours de génération...
+                        </div>
+                    }
                 }
                 else
                 {
