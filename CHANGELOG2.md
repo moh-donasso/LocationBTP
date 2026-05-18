@@ -7,9 +7,9 @@
 
 ---
 
-## 🆕 Nouvelles Fonctionnalités
+## Nouvelles Fonctionnalités
 
-### 🎨 Interface Utilisateur
+###  Interface Utilisateur
 - Refonte complète de toutes les vues avec le framework **Tabler UI**
 - Trois layouts distincts : Admin, Technicien, Client
 - Sélection automatique du layout selon le rôle via `_ViewStart.cshtml`
@@ -17,7 +17,7 @@
 - Page d'accueil publique avec hero section, stats rapides et section "Comment ça marche"
 - Cards machines avec images, hover effect et badges de statut colorés
 
-### 🏗️ Modèles & Base de Données
+###  Modèles & Base de Données
 - Ajout du champ `ImageUrl` sur `Machine` pour les photos du catalogue
 - Ajout du champ `Matricule` sur `Machine` pour l'immatriculation
 - Ajout du champ `TokenSuivi` sur `Reservation` pour le suivi sans compte
@@ -25,53 +25,53 @@
 - Migration `AddMatriculeMachine`
 - Migration `AddTokenSuiviToReservation`
 
-### 📧 Système d'Emails (MailKit + Mailtrap)
+###  Système d'Emails (MailKit + Mailtrap)
 - Envoi automatique d'un email à la **création de réservation** avec lien de suivi unique
 - Envoi automatique du **contrat PDF** en pièce jointe à la confirmation
 - Configuration SMTP via `appsettings.json` (compatible Gmail & Mailtrap)
 - Support Mailtrap pour les environnements de test/développement
 
-### 📄 Génération PDF (QuestPDF)
+###  Génération PDF (QuestPDF)
 - Génération automatique du contrat PDF à la confirmation admin
 - Contrat sur **une seule page** avec : infos client, machine, dates, montants HT/TVA/TTC, caution, signatures
 - Sauvegarde dans `wwwroot/contrats/`
 - Boutons téléchargement PDF depuis la page détail réservation
 
-### 🔗 Suivi Client Sans Compte
+###  Suivi Client Sans Compte
 - Token unique généré à chaque réservation (`Guid.NewGuid().ToString("N")`)
 - Route dédiée `/Reservations/Suivi/{token}`
 - Page de suivi affichant **toutes les réservations** du même email
 - Statut en temps réel : réservation, contrat, caution
 - Téléchargement PDF directement depuis la page de suivi
 
-### 👤 Gestion des Rôles & Authentification
+###  Gestion des Rôles & Authentification
 - Trois rôles : `Admin`, `Technicien`, visiteur (sans compte)
 - Redirection après login selon le rôle (`AccountController`)
 - Création technicien = compte Identity automatique avec rôle assigné
 - Suppression technicien = suppression du compte Identity associé
 - Rôles et admin par défaut créés au démarrage (`Program.cs`)
 
-### 🔔 Notifications
+###  Notifications
 - Création automatique de notifications à chaque événement clé
 - Badge compteur en temps réel dans la sidebar admin (via `@inject AppDbContext`)
 - Page notifications stylée avec badges colorés par type
 - Bouton **Rembourser** direct depuis les notifications
 
-### 📊 Dashboard Administrateur
+###  Dashboard Administrateur
 - Statistiques complètes : machines dispo/louées/maintenance, réservations, clients, CA
 - Alertes automatiques : cautions à rembourser, réservations en attente
 - Cautions à rembourser avec bouton direct depuis le dashboard
 - Dernières réservations avec badges statuts colorés
 - Chiffre d'affaires calculé sur les contrats terminés
 
-### 🔧 Dashboard Technicien
+###  Dashboard Technicien
 - Contrats avec **caution versée sans état des lieux départ** (en orange)
 - Contrats avec **état des lieux départ fait sans retour** (en bleu)
 - Bouton direct vers le formulaire état des lieux pré-rempli avec le contrat
 - Machines en maintenance avec bouton Terminer
 - Historique des derniers états des lieux
 
-### 📋 États des Lieux
+###  États des Lieux
 - Upload de **plusieurs photos** avec prévisualisation avant envoi
 - Slider niveau carburant (0-100%)
 - Galerie photos dans la vue détail
@@ -81,7 +81,7 @@
   - Notification automatique à l'admin dans les deux cas
 - Filtre : seules les machines avec caution versée apparaissent dans la sélection
 
-### 💰 Gestion des Cautions
+###  Gestion des Cautions
 - Page cautions entièrement refaite avec alerte visuelle pour les cautions à rembourser
 - Boutons **Rembourser** et **Retenir** directs
 - À la confirmation admin : contrat + caution générés automatiquement
@@ -89,7 +89,7 @@
 - État des lieux retour → caution passe en `ARemborser` + machine en `HorsService`
 - Remboursement → machine repasse en `Disponible` + réapparaît dans le catalogue
 
-### 🚀 Flux Location Complet
+###  Flux Location Complet
 - Vérification des conflits de dates (exclut les réservations `Annulee` et `Terminee`)
 - Création automatique du client si email inconnu
 - Statuts machine enchaînés : `Disponible` → `Reservee` → `HorsService` → `Disponible`
@@ -98,7 +98,7 @@
 
 ---
 
-## 🛠️ Corrections de Bugs
+##  Corrections de Bugs
 
 | Bug | Correction |
 |---|---|
@@ -116,7 +116,7 @@
 
 ---
 
-## 📁 Fichiers Modifiés
+##  Fichiers Modifiés
 
 ### Controllers
 - `HomeController.cs` — ajout vérification auth, stats détaillées, données technicien
@@ -172,7 +172,7 @@
 
 ---
 
-## 📦 Dépendances Ajoutées
+##  Dépendances Ajoutées
 
 ```xml
 <PackageReference Include="QuestPDF" Version="2024.x" />
@@ -181,7 +181,7 @@
 
 ---
 
-## 🗄️ Migrations
+##  Migrations
 
 ```
 AddImageUrlToMachine
@@ -191,7 +191,7 @@ AddTokenSuiviToReservation
 
 ---
 
-## ⚙️ Configuration Requise
+##  Configuration Requise
 
 ```json
 "EmailSettings": {
@@ -205,7 +205,7 @@ AddTokenSuiviToReservation
 
 ---
 
-## 🧪 Tests Effectués
+##  Tests Effectués
 
 - ✅ Réservation visiteur → email reçu avec lien suivi
 - ✅ Confirmation admin → PDF généré + email avec pièce jointe
